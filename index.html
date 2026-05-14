@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How Venmo and Braintree found each other — a short history</title>
+<meta name="description" content="Two roommates at Penn. A bootstrapped payments shop in Chicago. A funk show, a forgotten wallet, an $800M deal — and the four people who carried it.">
+<meta property="og:title" content="How Venmo and Braintree found each other">
+<meta property="og:description" content="A short history of Venmo and Braintree — 2001 to today.">
+<meta property="og:image" content="/favicon.svg">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg0:#ffffff; --bg-soft:#f6f9fc; --ink0:#0a1f33; --ink1:#2f4152; --ink-mute:#78848f;
+  --line:#dadde0; --line-strong:#b6bcc2;
+  --venmo:#008CFF; --venmo-deep:#0070e0; --venmo-night:#003087;
+  --accent-soft:#b1d5eb; --glow:rgba(0,140,255,.18);
+  --serif:'Newsreader', Georgia, serif;
+  --sans:'Inter', -apple-system, system-ui, sans-serif;
+  --mono:'JetBrains Mono', ui-monospace, monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg0);color:var(--ink0);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+body{font-size:17px;line-height:1.55;font-weight:400}
+a{color:var(--venmo);text-decoration:none}
+a:hover{color:var(--venmo-deep);text-decoration:underline}
+::selection{background:var(--venmo);color:#fff}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(20px, env(safe-area-inset-left))}
+.wrap-narrow{max-width:780px;margin:0 auto;padding:0 max(20px, env(safe-area-inset-left))}
+
+nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.85);backdrop-filter:saturate(180%) blur(12px);-webkit-backdrop-filter:saturate(180%) blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;padding-top:14px;padding-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--sans);font-weight:700;font-size:14px;letter-spacing:.02em;color:var(--ink0)}
+.brand-mark{width:26px;height:26px;border-radius:7px;background:var(--venmo);display:inline-flex;align-items:center;justify-content:center}
+.brand-mark svg{width:16px;height:16px}
+.nav-links{display:flex;gap:24px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase}
+.nav-links a{color:var(--ink1)}
+.nav-links a:hover{color:var(--venmo);text-decoration:none}
+@media (max-width:680px){.nav-links{gap:14px;font-size:10px}}
+
+.hero{padding:80px 0 60px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;
+  background:radial-gradient(900px 600px at 80% 0%, var(--glow), transparent 65%),
+             radial-gradient(700px 500px at 10% 20%, rgba(0,112,224,.06), transparent 60%);}
+.kicker{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--venmo-deep);margin-bottom:24px;display:flex;align-items:center;gap:12px}
+.kicker::before{content:"";display:inline-block;width:32px;height:1px;background:var(--venmo)}
+h1.headline{font-family:var(--serif);font-weight:500;font-size:clamp(40px, 6.4vw, 76px);line-height:1.04;letter-spacing:-0.02em;margin:0 0 28px;color:var(--ink0);max-width:18ch}
+h1.headline em{font-style:italic;color:var(--venmo);font-weight:500;position:relative;display:inline-block}
+h1.headline em::after{content:"";position:absolute;left:0;right:0;bottom:0.04em;height:6px;background:var(--venmo);opacity:.18;border-radius:2px;transform:scaleX(0);transform-origin:left center;animation:underline 1.2s .6s cubic-bezier(.7,0,.3,1) forwards}
+@keyframes underline{to{transform:scaleX(1)}}
+.subhead{font-family:var(--serif);font-size:clamp(18px,2vw,22px);line-height:1.55;color:var(--ink1);max-width:60ch;margin:0 0 36px;font-weight:400}
+.cta-row{display:flex;gap:14px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:999px;font-weight:600;font-size:14px;letter-spacing:.01em;transition:transform .15s ease, box-shadow .15s ease, background .15s ease;text-decoration:none;min-height:44px}
+.btn-primary{background:var(--venmo);color:#fff;box-shadow:0 6px 18px var(--glow)}
+.btn-primary:hover{background:var(--venmo-deep);color:#fff;text-decoration:none;transform:translateY(-1px);box-shadow:0 10px 22px var(--glow)}
+.btn-ghost{background:transparent;color:var(--ink0);border:1px solid var(--line-strong)}
+.btn-ghost:hover{border-color:var(--venmo);color:var(--venmo);text-decoration:none}
+.btn svg{width:14px;height:14px;stroke-width:2.5}
+
+.hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:center}
+@media (max-width:840px){.hero-grid{grid-template-columns:1fr;gap:24px}}
+.hero-art{position:relative;aspect-ratio:1/1;width:100%;max-width:420px;margin:0 auto}
+.hero-art svg{width:100%;height:100%}
+
+section{padding:64px 0}
+section.composed{padding:80px 0}
+.eyebrow{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--venmo-deep);margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";display:inline-block;width:18px;height:1px;background:var(--venmo)}
+h2.section-head{font-family:var(--serif);font-weight:500;font-size:clamp(28px,4vw,44px);line-height:1.12;letter-spacing:-0.015em;margin:0 0 24px;color:var(--ink0);max-width:24ch;position:relative;display:inline-block}
+h2.section-head::after{content:"";position:absolute;left:0;bottom:-6px;width:0;height:2px;background:var(--venmo);transition:width .8s cubic-bezier(.7,0,.3,1)}
+h2.section-head.in::after{width:48px}
+
+.manifesto{background:var(--bg-soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.manifesto p{font-family:var(--serif);font-size:clamp(20px,2.2vw,26px);line-height:1.5;color:var(--ink0);max-width:60ch;margin:0 0 18px;font-weight:400}
+.manifesto p:last-child{margin-bottom:0}
+.manifesto p em{color:var(--venmo-deep);font-style:italic}
+
+.timeline-section{position:relative}
+.timeline{position:relative;padding-left:0;margin:32px 0 0}
+.timeline::before{content:"";position:absolute;left:18px;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg, var(--venmo) 0%, var(--venmo-deep) 60%, var(--venmo-night) 100%);border-radius:2px}
+@media (min-width:780px){.timeline::before{left:140px}}
+.t-item{position:relative;padding:18px 0 28px 56px;display:grid;grid-template-columns:1fr;gap:6px}
+@media (min-width:780px){.t-item{grid-template-columns:120px 1fr;column-gap:60px;padding-left:0}.t-item .t-year{text-align:right;padding-right:0}}
+.t-item::before{content:"";position:absolute;left:11px;top:24px;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--venmo);box-shadow:0 0 0 4px rgba(0,140,255,.12)}
+@media (min-width:780px){.t-item::before{left:133px}}
+.t-item.major::before{background:var(--venmo);box-shadow:0 0 0 6px rgba(0,140,255,.18)}
+.t-year{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--venmo-deep);padding-top:24px}
+.t-body h3{font-family:var(--serif);font-weight:500;font-size:clamp(22px,2.4vw,28px);line-height:1.2;letter-spacing:-0.01em;margin:18px 0 8px;color:var(--ink0)}
+.t-body p{margin:0;font-size:17px;line-height:1.6;color:var(--ink1);max-width:62ch}
+
+.stats{background:var(--ink0);color:#fff}
+.stats .eyebrow{color:var(--venmo)}
+.stats .eyebrow::before{background:var(--venmo)}
+.stats h2.section-head{color:#fff}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:36px}
+@media (max-width:760px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+.stat{border-top:1px solid rgba(255,255,255,.16);padding-top:18px}
+.stat-value{font-family:var(--serif);font-size:clamp(38px,5vw,56px);line-height:1;letter-spacing:-0.02em;color:var(--venmo);font-weight:500;display:block}
+.stat-label{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.7);margin-top:10px;display:block;line-height:1.4}
+
+.pullquote{padding:80px 0}
+.pullquote blockquote{margin:0;font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(28px,4vw,44px);line-height:1.2;letter-spacing:-0.01em;color:var(--ink0);max-width:24ch;position:relative}
+.pullquote blockquote::before{content:"";display:block;width:56px;height:3px;background:var(--venmo);margin-bottom:24px;border-radius:3px}
+.pullquote cite{font-style:normal;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-mute);margin-top:20px;display:block}
+.pullquote .footnote{font-family:var(--serif);font-size:17px;line-height:1.55;color:var(--ink1);max-width:54ch;margin-top:24px}
+
+.narrative p{font-family:var(--serif);font-size:clamp(18px,1.9vw,22px);line-height:1.6;color:var(--ink1);max-width:60ch;margin:0 0 16px}
+
+.people{background:var(--bg-soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.people-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:28px;margin-top:36px}
+@media (max-width:760px){.people-grid{grid-template-columns:1fr;gap:18px}}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px;transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease;display:flex;gap:20px;align-items:flex-start}
+.card:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(10,31,51,.06);border-color:var(--accent-soft)}
+.avatar{flex:0 0 64px;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--sans);font-weight:700;font-size:22px;color:#fff;letter-spacing:-0.01em;background:linear-gradient(135deg, var(--venmo), var(--venmo-deep))}
+.avatar.alt-1{background:linear-gradient(135deg, #4FB5FF, var(--venmo))}
+.avatar.alt-2{background:linear-gradient(135deg, var(--venmo-deep), var(--venmo-night))}
+.avatar.alt-3{background:linear-gradient(135deg, #6CC4FF, var(--venmo-deep))}
+.card h3{font-family:var(--serif);font-size:22px;font-weight:500;margin:0 0 4px;line-height:1.2;color:var(--ink0)}
+.card .role{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--venmo-deep);display:block;margin-bottom:12px}
+.card p{font-size:15.5px;line-height:1.55;color:var(--ink1);margin:0}
+.card .now{font-family:var(--mono);font-size:11px;color:var(--ink-mute);margin-top:14px;display:block;letter-spacing:.05em;line-height:1.6}
+.card .now strong{color:var(--ink0);font-weight:700}
+
+.cta-band{background:linear-gradient(135deg, var(--venmo) 0%, var(--venmo-deep) 70%, var(--venmo-night) 100%);color:#fff;text-align:center;padding:90px 0}
+.cta-band h2{font-family:var(--serif);font-weight:500;font-size:clamp(32px,4.4vw,52px);line-height:1.1;letter-spacing:-0.02em;margin:0 0 18px;color:#fff;max-width:18ch;margin-left:auto;margin-right:auto}
+.cta-band p{font-family:var(--serif);font-size:clamp(18px,2vw,22px);line-height:1.5;color:rgba(255,255,255,.92);max-width:52ch;margin:0 auto 30px}
+.cta-band .note{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-top:32px;display:block}
+
+footer{border-top:1px solid var(--line);padding:36px 0 60px;color:var(--ink-mute);font-size:13px;line-height:1.6;background:#fff}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer .src{font-family:var(--mono);font-size:11px;letter-spacing:.05em;line-height:1.7;max-width:60ch}
+footer .sig{font-family:var(--mono);font-size:11px;letter-spacing:.05em}
+footer a{color:var(--ink1)}
+
+.watermark{position:fixed;bottom:14px;right:14px;display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;background:rgba(10,31,51,.85);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.08);border-radius:999px;color:#b1d5eb;font:11px/1 'Inter',sans-serif;letter-spacing:.16em;text-decoration:none;text-transform:uppercase;z-index:9999}
+.watermark img{width:16px;height:16px}
+
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .8s ease, transform .8s ease}
+.reveal.in{opacity:1;transform:none}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  .reveal{opacity:1;transform:none}
+  h1.headline em::after{transform:scaleX(1)}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M15.5 5 12 16 8.5 5h2.4l1.6 6.2L14.1 5z" fill="#fff"/></svg>
+      </span>
+      <span>Venmo × Braintree</span>
+    </div>
+    <div class="nav-links">
+      <a href="#timeline">Timeline</a>
+      <a href="#people">People</a>
+      <a href="#stats">Numbers</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="kicker">A short history · 2001 → today</div>
+        <h1 class="headline">How <em>Venmo</em> and <em>Braintree</em> found each other.</h1>
+        <p class="subhead">Two roommates at Penn. A bootstrapped payments shop in Chicago. A funk show, a forgotten wallet, an $800M deal — and the four people who carried it.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#timeline">Start the timeline
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="#people">Meet the four</a>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bub" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#4FB5FF"/>
+              <stop offset="100%" stop-color="#008CFF"/>
+            </linearGradient>
+            <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="14" />
+            </filter>
+          </defs>
+          <ellipse cx="210" cy="220" rx="160" ry="120" fill="#008CFF" opacity=".18" filter="url(#soft)"/>
+          <g stroke="#0a1f33" stroke-width="1" fill="none" opacity=".22">
+            <rect x="20" y="290" width="22" height="60"/>
+            <rect x="48" y="270" width="18" height="80"/>
+            <rect x="72" y="280" width="14" height="70"/>
+            <rect x="92" y="250" width="26" height="100"/>
+            <rect x="124" y="285" width="16" height="65"/>
+            <rect x="260" y="280" width="20" height="70"/>
+            <rect x="286" y="260" width="18" height="90"/>
+            <rect x="310" y="270" width="14" height="80"/>
+            <rect x="330" y="255" width="22" height="95"/>
+            <rect x="358" y="285" width="16" height="65"/>
+          </g>
+          <line x1="20" y1="350" x2="380" y2="350" stroke="#0a1f33" stroke-width="1" opacity=".3"/>
+          <g transform="translate(110 80)">
+            <path d="M0 24 Q0 0 24 0 H156 Q180 0 180 24 V146 Q180 170 156 170 H82 L60 196 L48 170 H24 Q0 170 0 146 Z" fill="url(#bub)"/>
+            <line x1="22" y1="40" x2="158" y2="40" stroke="#fff" stroke-width="2" opacity=".5"/>
+            <line x1="22" y1="60" x2="120" y2="60" stroke="#fff" stroke-width="2" opacity=".5"/>
+            <text x="90" y="112" text-anchor="middle" fill="#fff" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="36" font-weight="500">$26.2M</text>
+            <line x1="22" y1="132" x2="158" y2="132" stroke="#fff" stroke-width="2" opacity=".5"/>
+            <line x1="22" y1="148" x2="100" y2="148" stroke="#fff" stroke-width="2" opacity=".5"/>
+          </g>
+          <circle cx="334" cy="92" r="8" fill="#FF8F1C" opacity=".9"/>
+          <path d="M120 320 Q200 308 280 320" stroke="#008CFF" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="manifesto reveal">
+  <div class="wrap-narrow">
+    <div class="eyebrow">The premise</div>
+    <h2 class="section-head">Pay your friend. Make it feel like a text.</h2>
+    <p>Venmo started as an in-joke between two college roommates and grew into the way an entire generation says <em>“I got you.”</em></p>
+    <p>Braintree started as a bootstrapped Chicago payments shop and quietly became the rails under Uber, Airbnb, and OpenTable.</p>
+    <p>In 2012 they merged. In 2013 PayPal bought the whole thing. This is the short version of how that happened — and where the four people most associated with it ended up.</p>
+  </div>
+</section>
+
+<section class="timeline-section" id="timeline">
+  <div class="wrap">
+    <div class="eyebrow">The story, in order</div>
+    <h2 class="section-head reveal">2001 → 2013</h2>
+
+    <div class="timeline">
+
+      <div class="t-item reveal">
+        <div class="t-year">2001</div>
+        <div class="t-body">
+          <h3>Freshman roommates</h3>
+          <p>Andrew Kortina and Iqram Magdon-Ismail are randomly paired as freshman roommates at the University of Pennsylvania.</p>
+        </div>
+      </div>
+
+      <div class="t-item reveal">
+        <div class="t-year">2005</div>
+        <div class="t-body">
+          <h3>Graduation</h3>
+          <p>They graduate from Penn and keep building together — websites for local restaurants, an analytics tool called Swooge, and a music marketplace called Philafunk.</p>
+        </div>
+      </div>
+
+      <div class="t-item reveal">
+        <div class="t-year">2007</div>
+        <div class="t-body">
+          <h3>Braintree is born</h3>
+          <p>In Chicago, Bryan Johnson founds Braintree after winning a University of Chicago business plan competition. It will be bootstrapped for years.</p>
+        </div>
+      </div>
+
+      <div class="t-item reveal major">
+        <div class="t-year">2009 · early</div>
+        <div class="t-body">
+          <h3>The funk show</h3>
+          <p>Kortina and Magdon-Ismail are in the balcony at a Philadelphia music show — too lazy to head downstairs to tip the band. They start sketching on a napkin: what if you could pay the band by text message?</p>
+        </div>
+      </div>
+
+      <div class="t-item reveal major">
+        <div class="t-year">2009 · later</div>
+        <div class="t-body">
+          <h3>The forgotten wallet</h3>
+          <p>Magdon-Ismail visits Kortina in New York and forgets his wallet. Settling up is annoying enough that they get serious about a prototype — and name it <em>Venmo</em>, from the Latin <em>vendere</em> (“to sell”) plus <em>mo</em> for mobile.</p>
+        </div>
+      </div>
+
+      <div class="t-item reveal">
+        <div class="t-year">2010</div>
+        <div class="t-body">
+          <h3>First institutional money</h3>
+          <p>After a Haiti-earthquake fundraiser processes its first $300,000 — a proof of concept — Venmo raises $1.2M of seed capital, led by RRE Ventures.</p>
+        </div>
+      </div>
+
+      <div class="t-item reveal">
+        <div class="t-year">2011</div>
+        <div class="t-body">
+          <h3>Two big hires, two cities</h3>
+          <p>Bill Ready joins Braintree as CEO in Chicago. Amit Jhawar follows shortly after as the 29th employee — COO &amp; CFO — alongside Accel's $34M Series A. Meanwhile Venmo closes its own Series A in New York.</p>
+        </div>
+      </div>
+
+      <div class="t-item reveal">
+        <div class="t-year">2012 · spring</div>
+        <div class="t-body">
+          <h3>Venmo opens to the public</h3>
+          <p>After years in beta, Venmo launches publicly — the news feed, the emojis, the “I got you” of it all.</p>
+        </div>
+      </div>
+
+      <div class="t-item reveal major">
+        <div class="t-year">Aug 16, 2012</div>
+        <div class="t-body">
+          <h3>Braintree acquires Venmo</h3>
+          <p>Braintree buys Venmo for $26.2&nbsp;million. Venmo is tiny at the time — fewer than 3,000 users. Amit Jhawar leads the deal; Bill Ready signs off.</p>
+        </div>
+      </div>
+
+      <div class="t-item reveal major">
+        <div class="t-year">Sep 26, 2013</div>
+        <div class="t-body">
+          <h3>PayPal acquires Braintree (and Venmo with it)</h3>
+          <p>eBay's PayPal acquires Braintree — and Venmo with it — for $800&nbsp;million in cash. Bill Ready continues as CEO of both.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="pullquote reveal">
+  <div class="wrap-narrow">
+    <div class="eyebrow">Looking back</div>
+    <blockquote>
+      “Braintree saved Venmo's life.”
+      <cite>— attributed to Iqram Magdon-Ismail</cite>
+    </blockquote>
+    <p class="footnote">Venmo was burning money and would have needed hundreds of thousands more from investors just to break even. The Braintree deal let the original instincts for the product finally play out.</p>
+  </div>
+</section>
+
+<section class="stats" id="stats">
+  <div class="wrap">
+    <div class="eyebrow">The numbers that mattered</div>
+    <h2 class="section-head reveal">By the time the dust settled</h2>
+    <div class="stats-grid">
+      <div class="stat reveal">
+        <span class="stat-value">$26.2M</span>
+        <span class="stat-label">Braintree buys Venmo · Aug 2012</span>
+      </div>
+      <div class="stat reveal">
+        <span class="stat-value">$800M</span>
+        <span class="stat-label">PayPal buys Braintree · Sep 2013</span>
+      </div>
+      <div class="stat reveal">
+        <span class="stat-value">&lt;3,000</span>
+        <span class="stat-label">Venmo users at acquisition</span>
+      </div>
+      <div class="stat reveal">
+        <span class="stat-value">$12B</span>
+        <span class="stat-label">Braintree annual payment volume, 2013</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="narrative reveal">
+  <div class="wrap-narrow">
+    <div class="eyebrow">Why it worked</div>
+    <h2 class="section-head">Two halves of one company.</h2>
+    <p>Venmo had the social interface and the youthful brand. Braintree had the developer-friendly rails already powering Uber, Airbnb, OpenTable, and GitHub.</p>
+    <p>PayPal got both in a single deal — and used Braintree's <em>One Touch</em> product (built on the earlier <em>Venmo Touch</em>) to redefine mobile checkout for the next decade.</p>
+  </div>
+</section>
+
+<section class="people" id="people">
+  <div class="wrap">
+    <div class="eyebrow">The four people</div>
+    <h2 class="section-head reveal">Where they are now</h2>
+
+    <div class="people-grid">
+
+      <div class="card reveal">
+        <div class="avatar">IM</div>
+        <div>
+          <h3>Iqram Magdon-Ismail</h3>
+          <span class="role">Co-founder, Venmo</span>
+          <p>Penn '05. Co-founded Venmo in 2009 with his freshman roommate. After PayPal, went on to build Ense, an audio-sharing app, and has kept building new social products since.</p>
+          <span class="now"><strong>Now:</strong> building <a href="https://jellyjelly.com" target="_blank" rel="noopener">JellyJelly</a> — a human-first social network.</span>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="avatar alt-1">AK</div>
+        <div>
+          <h3>Andrew Kortina</h3>
+          <span class="role">Co-founder, Venmo</span>
+          <p>Penn '05 (philosophy + creative writing). Came up with the Venmo idea with Iqram at a Philly music show. After Venmo, co-founded Fin and writes prolifically on technology, philosophy, and culture.</p>
+          <span class="now"><strong>Now:</strong> essays + experiments at <a href="https://kortina.nyc" target="_blank" rel="noopener">kortina.nyc</a>; co-founder of Fin.</span>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="avatar alt-2">BR</div>
+        <div>
+          <h3>Bill Ready</h3>
+          <span class="role">CEO of Braintree &amp; Venmo through the PayPal sale</span>
+          <p>Joined Braintree as CEO in 2011, led it from pre-revenue to the $800M PayPal sale. Later COO of PayPal, then President of Commerce at Google (2020–2022).</p>
+          <span class="now"><strong>Now:</strong> CEO of Pinterest since June 2022.</span>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="avatar alt-3">AJ</div>
+        <div>
+          <h3>Amit Jhawar</h3>
+          <span class="role">COO/CFO of Braintree → GM of Venmo</span>
+          <p>Joined Braintree in 2011 as its 29th employee. Led the Venmo acquisition in 2012 and the PayPal sale in 2013. Ran Venmo inside PayPal as it scaled from ~15K to 52M+ users. Joined Accel as Venture Partner in 2020.</p>
+          <span class="now"><strong>Now:</strong> CEO of Attentive (since June 2023).</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="wrap-narrow">
+    <h2>That's the short version.</h2>
+    <p>Two roommates, one Chicago payments shop, two acquisitions, four careers that kept going. “I'll Venmo you” is in the dictionary now.</p>
+    <span class="note">Built with love by Genie · for @iqram</span>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="src">
+      Sources: Wikipedia (Venmo, Braintree, Bill&nbsp;Ready, Attentive), Andrew&nbsp;Kortina's site at kortina.nyc.
+      <br>
+      Venmo blue used in tribute · not affiliated with Venmo, Braintree, or PayPal.
+    </div>
+    <div class="sig">© 2026 · A Genie tribute</div>
+  </div>
+</footer>
+
+<a class="watermark" href="https://jelly-claw.com" target="_blank" rel="noopener">
+  <img src="/favicon.svg" alt=""><span>genie</span>
+</a>
+
+<script>
+(function(){
+  if (!('IntersectionObserver' in window)) {
+    document.querySelectorAll('.reveal, h2.section-head').forEach(e => e.classList.add('in'));
+    return;
+  }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        en.target.classList.add('in');
+        const h = en.target.querySelector && en.target.querySelector('h2.section-head');
+        if (h) h.classList.add('in');
+        io.unobserve(en.target);
+      }
+    });
+  }, {threshold: 0.15, rootMargin: '0px 0px -8% 0px'});
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  document.querySelectorAll('h2.section-head').forEach(el => io.observe(el));
+})();
+</script>
+
+</body>
+</html>
